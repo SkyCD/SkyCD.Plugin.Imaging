@@ -1,0 +1,48 @@
+name: Imaging package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet restore SkyCD.Plugin.Imaging.slnx --locked-mode
+      - run: dotnet format SkyCD.Plugin.Imaging.slnx --verify-no-changes --no-restore --verbosity minimal
+      - run: dotnet build SkyCD.Plugin.Imaging.slnx --configuration Release --no-restore
+      - run: dotnet test SkyCD.Plugin.Imaging.slnx --configuration Release --no-build
+      - run: dotnet pack src/SkyCD.Plugin.Imaging --configuration Release --no-build --output artifacts
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: package
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: artifacts
+      - name: Publish to GitHub Packages
+        run: dotnet nuget push 'artifacts/*.nupkg' --source https://nuget.pkg.github.com/SkyCD/index.json --api-key "$PACKAGE_TOKEN" --skip-duplicate
+        env:
+          PACKAGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
