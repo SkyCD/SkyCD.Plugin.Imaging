@@ -7,7 +7,7 @@
         <Authors>SkyCD</Authors>
         <Description>Shared cover image and document thumbnail rendering for SkyCD plugins.</Description>
         <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Imaging</RepositoryUrl>
-        <PackageLicenseFile>LICENSE</PackageLicenseFile>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
     <ItemGroup>
